@@ -1,5 +1,6 @@
 import QtQml 2.0
 import QOwnNotesTypes 1.0
+import "import-notes.js" as ImportNotes
 
 /**
  * This script allows for importing/exporting notes from/to Vivaldi browser
@@ -119,48 +120,6 @@ Script {
 
         return notes;
     }
-    function importItem(item, currentPath) {
-        if (currentPath !== "") {
-            if (!script.jumpToNoteSubFolder(currentPath)) {
-                script.log('Failed to change subfolder to:' + currentPath);
-            }
-        }
-
-        if (item.type == 'note') {
-            var content = item.content;
-
-            var subject;
-            if (item.subject !== "") {
-                subject = item.subject + "\n";
-            } else {
-                var subjectCandidate = content.match(".+\n");
-                if (subjectCandidate.length !== 0) {
-                    subject = subjectCandidate;
-                } else {
-                    subject = content.substring(0, Math.min(content.length, 50));
-                }
-            }
-            subject += "===\n";
-
-            var attachments = "";
-            if (item.attachments) {
-                attachments = '\n\n# Attachments\n';
-                for (var idx in item.attachments) {
-                    var attachment = "\n![attachment" + idx + "](" + item.attachments[idx].content + ")\n";
-                    attachments += attachment;
-                }
-            }
-
-            var noteData = subject + content + attachments;
-            script.createNote(noteData);
-        } else if (item.type == 'folder') {
-            mainWindow.createNewNoteSubFolder(item.subject);
-            for (var idx in item.children) {
-                importItem(item.children[idx], (currentPath === "" ? (item.subject) : (currentPath + "/" + item.subject)));
-            }
-        }
-    }
-
     /* Notes import */
 
     function importNotes() {
@@ -185,7 +144,19 @@ Script {
             return;
         }
 
-        importItem(rootItem, "");
+        importTree(rootItem);
+    }
+
+    function importTree(rootItem) {
+        var noteSubFolderQmlObj = Qt.createQmlObject("import QOwnNotesTypes 1.0; NoteSubFolder{}", mainWindow, "noteSubFolder");
+        var currentPath = noteSubFolderQmlObj.activeNoteSubFolder().relativePath();
+        noteSubFolderQmlObj.destroy();
+        ImportNotes.importItem(rootItem, currentPath, script, function (name) {
+            return mainWindow.createNewNoteSubFolder(name);
+        });
+
+        // Save the last imported note before the editor selection can change.
+        script.triggerMenuAction("actionSave_modified_notes");
     }
 
     /**
