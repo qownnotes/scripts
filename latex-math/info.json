@@ -2,9 +2,9 @@
   "name": "Latex Math",
   "identifier": "latex-math",
   "script": "latex-math.qml",
-  "version": "0.0.8",
+  "version": "0.0.9",
   "platforms": ["linux", "macos", "windows"],
   "minAppVersion": "20.8.0",
   "authors": ["@r00tr4v3n", "@Aganel"],
-  "description": "This script creates LaTex images on the fly with KLatexFormula. e. g. $x^2$ or $[22] x^2$ to create larger images. \nThe images are created once and reused as long as the formula does not change. If you changed the preamble you have to clean the cache folder to regenerate the images. \nDon't make it too complicated, this size works though: $[33] \\frac{1}{2\\pi}\\int{-\\infty}^{\\infty}e^{-\\frac{x^2}{a}}dx$\nHint: You might want to add the $-signs after writing the formula to prevent intermediate image generation."
+  "description": "<b>Starting with QOwnNotes 26.12.2, this script is no longer needed to render standard LaTeX math in the note preview.</b> QOwnNotes renders inline $...$ and display $$...$$ formulas offline without KLatexFormula.\n\nThis script creates LaTex images on the fly with KLatexFormula. e. g. $x^2$ or $[22] x^2$ to create larger images. \nThe images are created once and reused as long as the formula does not change. If you changed the preamble you have to clean the cache folder to regenerate the images. \nDon't make it too complicated, this size works though: $[33] \\frac{1}{2\\pi}\\int{-\\infty}^{\\infty}e^{-\\frac{x^2}{a}}dx$\nHint: You might want to add the $-signs after writing the formula to prevent intermediate image generation."
 }

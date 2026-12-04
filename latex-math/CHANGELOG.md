@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.9 - 2026-12-04
+
+- Note that QOwnNotes 26.12.2 renders inline and display LaTeX math offline in the note preview, so this script is no longer needed for standard formulas ([#529](https://github.com/pbek/QOwnNotes/issues/529)).
+
 ## 0.0.8 - 2026-08-24
 
 - Launch KLatexFormula directly with cross-platform argument handling and report rendering failures without repeatedly regenerating the preview ([#253](https://github.com/qownnotes/scripts/issues/253)).
