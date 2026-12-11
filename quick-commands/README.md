@@ -60,6 +60,18 @@ Custom completions may contain escaped newline and Unicode characters, e.g.
 smile smile\u263a\nand again
 ```
 
+Also, when a line starts with whitespace it is considered a
+continuation of the previous line. The following two definitions are
+equivalent:
+
+```
+smile smile\u263a\nand again
+smile smile\u263a
+  and again
+```
+
+Note that the leading whitespace of the continuation line is ignored.
+
 ### Placeholders
 
 In the completions you can use a number of _placeholders_ to obtain substitutions for actual date and time values (table adapted from [QOwnNotes](https://www.qownnotes.org/scripting/methods-and-objects.html#formatting-dates-and-times):

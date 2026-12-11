@@ -105,12 +105,34 @@ Script {
 
         var customRows = customCommands.split("\n");
         for (let i = 0; i < customRows.length; i++) {
-            var customCommand = CommandParser.parseCommandLine(customRows[i]);
-            if (customCommand === null) {
-                continue;
-            }
 
-            commands[customCommand.name] = customCommand.values;
+            // Check for lines with continuations.
+            if (i+1 < customRows.length && customRows[i+1].startsWith(" ")) {
+
+                // Treat this as "commandname value".
+                const m = customRows[i].match(/(.*?)\s+(.*)/);
+                let name = m[1];
+                let value = m[2];
+                // script.log(name + " -> \"" + value + "\"");
+
+                // Join the continuation lines with a newline after
+                // removing the leading space.
+                while (i+1 < customRows.length && customRows[i+1].startsWith(" ")) {
+                    i++;
+                    value += "\n" + customRows[i].replace(/^\s+/,"");
+                    // script.log("v -> \"" + value + "\"");
+                }
+                commands[name] = [value];
+                script.log("QC: " + name + " -> \"" + value + "\"");
+            } else {
+                // Treat as "commandname value1 value2 ...".
+                var customCommand = CommandParser.parseCommandLine(customRows[i]);
+                if (customCommand === null) {
+                    continue;
+                }
+                commands[customCommand.name] = customCommand.values;
+                script.log("QC: " + customCommand.name + " -> " + customCommand.values);
+            }
         }
 
         return commands;
