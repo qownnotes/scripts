@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.3 - 2026-12-11
+
+- In the customCommands, when a line starts with whitespace it is
+  considered a continuation of the previous line and joined with a
+  newline. This makes it easier to define multi-line commands.
+
 ## 0.3.2 - 2026-10-06
 
 - Placeholders can now ask the user for a value to substitute. This
