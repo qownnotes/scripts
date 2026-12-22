@@ -1,0 +1,10 @@
+{
+  "name": "Rapid-MLX AI backend integration",
+  "identifier": "rapid-mlx-integration",
+  "script": "rapid-mlx-integration.qml",
+  "version": "0.0.1",
+  "minAppVersion": "24.6.3",
+  "authors": ["@raullenchai"],
+  "platforms": ["macos"],
+  "description": "This script provides integration for a local <a href=\"https://github.com/raullenchai/Rapid-MLX\">Rapid-MLX</a> AI backend, an OpenAI-compatible inference server for Apple Silicon Macs. If the Rapid-MLX server is up, the served models will be fetched automatically every time the scripting engine is reloaded."
+}
