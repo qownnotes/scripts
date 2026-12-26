@@ -1,0 +1,10 @@
+{
+    "name": "Quote Follow-Up Plan",
+    "identifier": "quote-follow-up-plan",
+    "script": "quote-follow-up-plan.qml",
+    "authors": ["@faasss"],
+    "platforms": ["linux", "macos", "windows"],
+    "version": "0.0.1",
+    "minAppVersion": "17.11.2",
+    "description": "Insert Day 2, Day 5 and Day 9 follow-up dates and short messages into a note after you send a quote."
+}
