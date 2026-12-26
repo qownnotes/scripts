@@ -1,0 +1,11 @@
+{
+  "name": "Yap Offline Dictation",
+  "identifier": "yap-offline-dictation",
+  "script": "yap-offline-dictation.qml",
+  "authors": ["@founden-bot"],
+  "platforms": ["macos", "windows", "linux"],
+  "version": "1.0.0",
+  "minAppVersion": "24.6.3",
+  "resources": ["yap-words-helper.js"],
+  "description": "Connects QOwnNotes with <a href=\"https://yapapp.cc/nextcloud\">Yap</a>, local on-device voice dictation and Nextcloud audio-to-text. Syncs note titles, tags, or selected terms into Yap's local <code>custom-words.json</code> for accurate domain spelling, inserts your latest local Yap dictation at the cursor from <code>history.sqlite</code>, and opens Yap's browser-local audio transcriber. All file access stays on your computer with zero cloud uploads."
+}
