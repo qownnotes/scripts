@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0
+## 1.0.0 - 2026-12-30
 
 - Initial release for Windows:
   - Atomically sync selected text or note titles and tags into Yap's local `custom-words.json` (preserving unknown fields and all `declined` entries, aborting on unreadable/malformed existing files, and writing via a unique temp file with user-only ACLs before atomic replacement).

@@ -18,11 +18,17 @@ TestCase {
     function test_mergeCustomWordsPreservesUnknownFieldsAndLargeDeclined() {
         var declined = [];
         for (var i = 0; i < 2500; i++) {
-            declined.push({ "word": "w" + i, "heard": "h" + i, "extra": i });
+            declined.push({
+                "word": "w" + i,
+                "heard": "h" + i,
+                "extra": i
+            });
         }
         var initial = JSON.stringify({
             "schemaVersion": 2,
-            "customMeta": { "source": "desktop" },
+            "customMeta": {
+                "source": "desktop"
+            },
             "words": [
                 {
                     "word": "Kowalczyk",

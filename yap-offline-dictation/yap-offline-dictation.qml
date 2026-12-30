@@ -60,11 +60,7 @@ Script {
     function writeWordsAtomically(wordsFile, jsonPayload) {
         var psScript = YapHelper.buildWindowsAtomicWriteCommand();
         var envelope = YapHelper.buildWriteEnvelope(wordsFile, jsonPayload);
-        var output = script.startSynchronousProcess(
-            "powershell.exe",
-            ["-NoProfile", "-NonInteractive", "-Command", psScript],
-            envelope
-        );
+        var output = script.startSynchronousProcess("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", psScript], envelope);
         return {
             ok: YapHelper.isAtomicWriteSuccess(output),
             output: YapHelper.parseLatestDictation(output)
