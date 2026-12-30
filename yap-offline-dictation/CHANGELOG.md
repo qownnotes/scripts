@@ -1,7 +1,8 @@
 # Changelog
 
-## 1.0.0 - 2026-12-26
+## 1.0.0
 
-- Added custom actions to add selected text or note titles and tags into Yap's local `custom-words.json` (macOS direct/Setapp, Mac App Store, Windows, and Linux) while preserving existing words and declined entries.
-- Added an action to insert the most recent local dictation from Yap's `dictation-history/history.sqlite` directly at the cursor.
-- Added a configurable action to open Yap's browser-local audio transcriber or self-hosted Nextcloud Yap page.
+- Initial release for Windows:
+  - Atomically sync selected text or note titles and tags into Yap's local `custom-words.json` (preserving unknown fields and all `declined` entries, aborting on unreadable/malformed existing files, and writing via a unique temp file with user-only ACLs before atomic replacement).
+  - Insert the latest local Yap dictation from `history.sqlite` (requires `sqlite3.exe` on your Windows `PATH`).
+  - Open a configurable external audio transcriber URL in your browser (default `https://yapapp.cc/audio-to-text`, which downloads its speech model once and logs basic usage events as documented on that page).

@@ -1,13 +1,16 @@
 .pragma library
 
 var MAX_WORD_LENGTH = 80;
-var MAX_DECLINED = 2000;
 
 function cleanTerm(value) {
   if (value === null || value === undefined) {
     return "";
   }
   return String(value).replace(/\s+/g, " ").trim();
+}
+
+function isPlainObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
 function extractTermsFromNote(noteName, tagNames, selectedText) {
@@ -44,42 +47,58 @@ function extractTermsFromNote(noteName, tagNames, selectedText) {
   return out;
 }
 
-function mergeCustomWords(rawJson, terms) {
+/**
+ * Safely merges new terms into an existing custom-words.json payload.
+ * - If fileExists is true and rawJson is empty, unreadable, or invalid JSON, throws an Error so the caller aborts without overwriting.
+ * - Preserves all unrecognized top-level fields, all existing word entries (and their extra properties), and all declined entries without truncation.
+ */
+function mergeCustomWords(rawJson, terms, fileExists) {
+  var store = {};
   var words = [];
   var declined = [];
-  if (rawJson && cleanTerm(rawJson) !== "") {
-    var parsed = JSON.parse(rawJson);
-    if (parsed && Array.isArray(parsed.words)) {
+  var hasExistingFile = Boolean(fileExists);
+  var trimmed = rawJson === null || rawJson === undefined ? "" : String(rawJson).trim();
+
+  if (hasExistingFile && trimmed === "") {
+    throw new Error("Existing custom-words.json could not be read or is empty; aborting to prevent data loss.");
+  }
+
+  if (trimmed !== "") {
+    var parsed;
+    try {
+      parsed = JSON.parse(trimmed);
+    } catch (e) {
+      throw new Error("Existing custom-words.json contains invalid JSON (" + e + "); aborting to prevent data loss.");
+    }
+    if (!isPlainObject(parsed)) {
+      throw new Error("Existing custom-words.json must contain a JSON object; aborting to prevent data loss.");
+    }
+
+    var topKeys = Object.keys(parsed);
+    for (var k = 0; k < topKeys.length; k++) {
+      var keyName = topKeys[k];
+      store[keyName] = parsed[keyName];
+    }
+
+    if (parsed.words !== undefined) {
+      if (!Array.isArray(parsed.words)) {
+        throw new Error("Existing custom-words.json has a non-array 'words' field; aborting to prevent data loss.");
+      }
       for (var i = 0; i < parsed.words.length; i++) {
         var item = parsed.words[i];
-        if (
-          item &&
-          typeof item.word === "string" &&
-          Array.isArray(item.heard)
-        ) {
-          var heard = [];
-          for (var h = 0; h < item.heard.length; h++) {
-            if (typeof item.heard[h] === "string") {
-              heard.push(item.heard[h]);
-            }
-          }
-          words.push({ word: item.word, heard: heard });
+        if (!isPlainObject(item) || typeof item.word !== "string") {
+          throw new Error("Existing custom-words.json has an invalid entry in 'words' at index " + i + "; aborting to prevent data loss.");
         }
+        words.push(item);
       }
     }
-    if (parsed && Array.isArray(parsed.declined)) {
-      for (var d = 0; d < parsed.declined.length; d++) {
-        var dec = parsed.declined[d];
-        if (
-          dec &&
-          typeof dec.word === "string" &&
-          typeof dec.heard === "string"
-        ) {
-          declined.push({ word: dec.word, heard: dec.heard });
-        }
+
+    if (parsed.declined !== undefined) {
+      if (!Array.isArray(parsed.declined)) {
+        throw new Error("Existing custom-words.json has a non-array 'declined' field; aborting to prevent data loss.");
       }
-      if (declined.length > MAX_DECLINED) {
-        declined = declined.slice(declined.length - MAX_DECLINED);
+      for (var d = 0; d < parsed.declined.length; d++) {
+        declined.push(parsed.declined[d]);
       }
     }
   }
@@ -97,42 +116,36 @@ function mergeCustomWords(rawJson, terms) {
       skipped.push(term || "");
       continue;
     }
-    var key = term.toLowerCase();
-    if (existing[key]) {
+    var lower = term.toLowerCase();
+    if (existing[lower]) {
       skipped.push(term);
       continue;
     }
-    existing[key] = true;
+    existing[lower] = true;
     words.push({ word: term, heard: [] });
     added.push(term);
   }
 
+  store.words = words;
+  store.declined = declined;
+
   return {
-    json: JSON.stringify({ words: words, declined: declined }) + "\n",
+    json: JSON.stringify(store) + "\n",
     added: added,
     skipped: skipped,
     total: words.length,
+    declinedTotal: declined.length,
   };
 }
 
 function candidateDataDirs(platform, homeDir, appDataDir) {
   var home = cleanTerm(homeDir).replace(/[\\/]+$/, "");
   var appData = cleanTerm(appDataDir).replace(/[\\/]+$/, "");
-  if (platform === "macos") {
-    if (!home) {
-      return [];
-    }
-    return [
-      home + "/Library/Application Support/Yap",
-      home +
-        "/Library/Containers/cc.yapapp.mac/Data/Library/Application Support/Yap",
-    ];
-  }
   if (platform === "windows") {
     var base = appData || (home ? home + "\\AppData\\Roaming" : "");
     return base ? [base + "\\Yap"] : [];
   }
-  return home ? [home + "/.config/Yap"] : [];
+  return [];
 }
 
 function parseLatestDictation(rawOutput) {
@@ -140,4 +153,48 @@ function parseLatestDictation(rawOutput) {
     return "";
   }
   return String(rawOutput).replace(/\r\n/g, "\n").trim();
+}
+
+function isAtomicWriteSuccess(rawOutput) {
+  return parseLatestDictation(rawOutput) === "YAP_WRITE_OK";
+}
+
+function buildWindowsAtomicWriteCommand() {
+  return [
+    "$ErrorActionPreference = 'Stop'",
+    "$rawIn = [Console]::In.ReadToEnd()",
+    "if ([string]::IsNullOrWhiteSpace($rawIn)) { throw 'Empty input envelope' }",
+    "$envelope = $rawIn | ConvertFrom-Json",
+    "$dest = [string]$envelope.dest",
+    "$payload = [string]$envelope.json",
+    "if ([string]::IsNullOrWhiteSpace($dest)) { throw 'Missing destination path' }",
+    "if ([string]::IsNullOrWhiteSpace($payload)) { throw 'Empty JSON payload' }",
+    "$dir = [System.IO.Path]::GetDirectoryName($dest)",
+    "if (-not [string]::IsNullOrEmpty($dir) -and -not (Test-Path -LiteralPath $dir)) { [System.IO.Directory]::CreateDirectory($dir) | Out-Null }",
+    "$tmp = Join-Path $dir ('.custom-words.' + [Guid]::NewGuid().ToString('N') + '.tmp')",
+    "try {",
+    "  $utf8NoBom = New-Object System.Text.UTF8Encoding($false)",
+    "  [System.IO.File]::WriteAllText($tmp, $payload, $utf8NoBom)",
+    "  $acl = New-Object System.Security.AccessControl.FileSecurity",
+    "  $acl.SetAccessRuleProtection($true, $false)",
+    "  $me = [System.Security.Principal.WindowsIdentity]::GetCurrent().User",
+    "  $sys = New-Object System.Security.Principal.SecurityIdentifier([System.Security.Principal.WellKnownSidType]::LocalSystemSid, $null)",
+    "  $acl.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule($me, 'FullControl', 'Allow')))",
+    "  $acl.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule($sys, 'FullControl', 'Allow')))",
+    "  Set-Acl -LiteralPath $tmp -AclObject $acl",
+    "  if (Test-Path -LiteralPath $dest) {",
+    "    [System.IO.File]::Replace($tmp, $dest, $null, $true)",
+    "  } else {",
+    "    [System.IO.File]::Move($tmp, $dest)",
+    "  }",
+    "  Write-Output 'YAP_WRITE_OK'",
+    "} catch {",
+    "  if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue }",
+    "  throw",
+    "}",
+  ].join("; ");
+}
+
+function buildWriteEnvelope(wordsFile, jsonPayload) {
+  return JSON.stringify({ dest: String(wordsFile), json: String(jsonPayload) });
 }
