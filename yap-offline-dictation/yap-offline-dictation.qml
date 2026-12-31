@@ -35,10 +35,10 @@ Script {
         script.registerCustomAction("yapOpenTranscriber", "Open Audio Transcriber URL (Yap)", "Yap Audio", "media-record", false, true, false);
     }
 
-    function readWindowsEnv(varName) {
-        var outWin = script.startSynchronousProcess("cmd.exe", ["/c", "echo %" + varName + "%"]);
-        var textWin = YapHelper.cleanTerm(outWin);
-        return textWin === "%" + varName + "%" ? "" : textWin;
+    function readWindowsDirs() {
+        var psCmd = YapHelper.buildWindowsEnvReadCommand();
+        var outWin = script.startSynchronousProcess("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", psCmd]);
+        return YapHelper.parseWindowsEnvOutput(outWin);
     }
 
     function resolveDataDir() {
@@ -46,9 +46,8 @@ Script {
         if (configured !== "") {
             return configured.replace(/[\\/]+$/, "");
         }
-        var homeDir = readWindowsEnv("USERPROFILE");
-        var appDataDir = readWindowsEnv("APPDATA");
-        var dirs = YapHelper.candidateDataDirs("windows", homeDir, appDataDir);
+        var envDirs = readWindowsDirs();
+        var dirs = YapHelper.candidateDataDirs("windows", envDirs.home, envDirs.appData);
         for (var i = 0; i < dirs.length; i++) {
             if (script.fileExists(dirs[i] + "\\custom-words.json") || script.fileExists(dirs[i] + "\\dictation-history\\history.sqlite")) {
                 return dirs[i];
@@ -61,10 +60,7 @@ Script {
         var psScript = YapHelper.buildWindowsAtomicWriteCommand();
         var envelope = YapHelper.buildWriteEnvelope(wordsFile, jsonPayload);
         var output = script.startSynchronousProcess("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", psScript], envelope);
-        return {
-            ok: YapHelper.isAtomicWriteSuccess(output),
-            output: YapHelper.parseLatestDictation(output)
-        };
+        return YapHelper.parseAtomicWriteOutcome(output);
     }
 
     function syncWordsToYap() {
@@ -103,8 +99,8 @@ Script {
             }
             var writeOutcome = writeWordsAtomically(wordsFile, result.json);
             if (!writeOutcome.ok) {
-                script.log("Yap Offline Dictation atomic write failed: " + writeOutcome.output);
-                script.informationMessageBox("Could not atomically save custom-words.json. Your existing vocabulary was left unchanged.", "Yap Offline Dictation");
+                script.log("Yap Offline Dictation atomic write failed (" + writeOutcome.status + "): " + writeOutcome.detail);
+                script.informationMessageBox(YapHelper.formatAtomicWriteErrorMessage(writeOutcome), "Yap Offline Dictation");
                 return;
             }
             script.informationMessageBox("Added " + result.added.length + " term(s) to Yap local Words: " + result.added.join(", "), "Yap Offline Dictation");
