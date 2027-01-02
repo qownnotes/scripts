@@ -32,7 +32,6 @@ Script {
             characterCount = newCharacterCount;
         }
         var cursorPositionInLine = cursor - lineStartsArray[currentLineIndex];
-        script.log(lineStartsArray)
 
         switch (identifier) {
             case "moveUp":
@@ -50,7 +49,6 @@ Script {
 
             case "moveDown":                
                 var newCursorPosition = cursor;
-                script.log(cursorPositionInLine)
                 if(currentLineIndex != (noteToLineArray.length - 1) && currentLineIndex != -1) {
                     var temp = noteToLineArray[currentLineIndex+1]
                     noteToLineArray[currentLineIndex+1] = noteToLineArray[currentLineIndex];
