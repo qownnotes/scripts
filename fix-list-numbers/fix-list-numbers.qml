@@ -1,5 +1,4 @@
 import QtQml 2.0
-import QOwnNotesTypes 1.0
 
 /**
  * This script fixes numbers in ordered list.
@@ -19,40 +18,29 @@ QtObject {
 
         var text = script.noteTextEditSelectedText();
         var indentGroups = [];
-        var numberRegex = /^(\s*)(\d+)\./;
+        var numberRegex = /^([ \t]*)\d+\.(?=[ \t]|\r?$)/;
 
         var mapped = text.split("\n").map(function (line) {
-            if (!numberRegex.test(line)) {
+            var match = numberRegex.exec(line);
+            if (!match) {
                 return line;
             }
 
-            var execResults = numberRegex.exec(line);
-            var spacing = (execResults ? execResults[1] : '').replace(new RegExp("\t", 'g'), '    ');
-            var indentLevel = spacing.length;
-            var group = indentGroups.pop() || {
-                level: indentLevel,
-                number: 1
-            };
+            var indentLevel = match[1].replace(/\t/g, "    ").length;
+            while (indentGroups.length && indentGroups[indentGroups.length - 1].level > indentLevel) {
+                indentGroups.pop();
+            }
 
-            if (indentLevel < group.level) {
-                group = indentGroups.pop();
-            } else if (indentLevel > group.level) {
-                // this group is for previous indentation level
-                // push it back to the list
-                indentGroups.push(group);
+            var group = indentGroups[indentGroups.length - 1];
+            if (!group || group.level < indentLevel) {
                 group = {
                     level: indentLevel,
                     number: 1
                 };
+                indentGroups.push(group);
             }
 
-            var newLine = line.replace(numberRegex, '$1' + group.number + '.');
-            indentGroups.push({
-                level: indentLevel,
-                number: group.number + 1
-            });
-
-            return newLine;
+            return match[1] + group.number++ + "." + line.slice(match[0].length);
         });
 
         script.noteTextEditWrite(mapped.join("\n"));
