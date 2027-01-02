@@ -3,7 +3,6 @@ import os
 import shutil
 import subprocess
 import urllib.parse
-import distutils.version
 
 
 def html_text(html_text, pandoc_bin='pandoc', pandoc_ver='1.19.1'):
@@ -14,9 +13,11 @@ def html_text(html_text, pandoc_bin='pandoc', pandoc_ver='1.19.1'):
     :param pandoc_ver: pandoc version as string to use appropriate set of options
     :return: converted markdown text
     """
-    if distutils.version.LooseVersion(pandoc_ver) < distutils.version.LooseVersion('1.16'):
+    version_match = re.match(r'^\s*(\d+)(?:\.(\d+))?', pandoc_ver)
+    version = tuple(map(int, version_match.groups(default='0'))) if version_match else (1, 19)
+    if version < (1, 16):
         pandoc_args = [pandoc_bin, '-f', 'html', '-t', 'markdown_strict+pipe_tables-raw_html', '--no-wrap']
-    elif distutils.version.LooseVersion(pandoc_ver) < distutils.version.LooseVersion('1.19'):
+    elif version < (1, 19):
         pandoc_args = [pandoc_bin, '-f', 'html', '-t', 'markdown_strict+pipe_tables-raw_html', '--wrap=none']
     else:
         pandoc_args = [pandoc_bin, '-f', 'html', '-t', 'markdown_strict+pipe_tables-raw_html', '--wrap=none',
@@ -49,7 +50,7 @@ def saved_html(html_path, folder_dir_path, pandoc_bin='pandoc', pandoc_ver='1.19
     if not md_text:
         return
 
-    image_links = re.findall('!\[[^]]*] *\(([^)]*)', md_text)  # TODO What if folder name has brackets
+    image_links = re.findall(r'!\[[^]]*] *\(([^)]*)', md_text)  # TODO What if folder name has brackets
     for link in image_links:
         link_path_tuple = os.path.split(urllib.parse.unquote(link))
         file_path = os.path.join(os.path.dirname(html_path), *link_path_tuple)

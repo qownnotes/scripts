@@ -56,15 +56,15 @@ def text_to_md(file_attrs, topic_marker):
     except UnicodeDecodeError:
         return
 
-    topics = re.findall(topic_marker + '(\w*)', text)
-    text = re.sub(topic_marker + '\w*[ ]?', '', text).strip()
+    topics = re.findall(topic_marker + r'(\w*)', text)
+    text = re.sub(topic_marker + r'\w*[ ]?', '', text).strip()
 
-    if re.match('^http[s]?://[^\s]*$', text):
+    if re.match(r'^http[s]?://[^\s]*$', text):
         is_bookmark = True
     else:
         is_bookmark = False
 
-    for link in re.findall('(^|\s)(http[s]?://.*)(\s|$)', text, re.MULTILINE | re.IGNORECASE):
+    for link in re.findall(r'(^|\s)(http[s]?://.*)(\s|$)', text, re.MULTILINE | re.IGNORECASE):
         url = md_link.URL(link[1], file_attrs.folder_dir_path)
         text = text.replace(link[1], url.md)
         if is_bookmark:
@@ -132,8 +132,9 @@ def file_to_md(file_attrs, media_dir_name):
 
     try:
         os.rename(file_attrs.file_path, new_path)
-    except OSError:
-        pass
+    except OSError as error:
+        print("Could not move {}: {}".format(file_attrs.file_path, error), file=sys.stderr)
+        return
 
     file = md_link.File(new_path, file_attrs.folder_dir_path, os.path.splitext(os.path.basename(file_attrs.file_path))[0])
 
@@ -325,11 +326,8 @@ if __name__ == '__main__':
                 else:
                     return
 
-                if type(obj_to_write) == list:
-                    for note_attrs in obj_to_write:
-                        write_note_and_delete(note_attrs)
-                else:
-                    write_note_and_delete(obj_to_write)
+                for note_attrs in make_flat_list([obj_to_write], Note_attrs):
+                    write_note_and_delete(note_attrs)
 
 
         lockfile_path = script_path + os.sep + str(int(time.time())) + '.lock'

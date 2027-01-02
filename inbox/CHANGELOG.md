@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.3 - 2027-01-02
+
+- Keep watching when a file cannot be converted, and avoid creating broken attachment links when a move fails.
+- Restore compatibility with Python 3.12 and later by removing the dependency on `distutils`.
+
 ## 0.2.2 - 2019-05-09
 
 - Fixed URL conversion and Markdown conversion edge cases.
