@@ -4,7 +4,7 @@
   "script": "remove-double-linebreaks.qml",
   "authors": ["@pbek"],
   "platforms": ["linux", "macos", "windows"],
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAppVersion": "19.03.2",
   "description": "Toolbar button and context menu item to remove double linebreaks."
 }

@@ -8,7 +8,7 @@ Script {
     function customActionInvoked(action) {
         if (action === "remove-double-linebreaks") {
             var text = script.noteTextEditSelectedText();
-            text = text.replace(/\n\n/gm, "\n");
+            text = text.replace(/(\r?\n)(?:\r?\n)+/g, "$1");
             script.noteTextEditWrite(text);
         }
     }
