@@ -1,0 +1,10 @@
+{
+  "name": "Move Lines",
+  "identifier": "move-lines",
+  "script": "move-lines.qml",
+  "authors": ["@NivMiz0"],
+  "platforms": ["linux", "macos", "windows"],
+  "version": "0.0.2",
+  "minAppVersion": "27.1.0",
+  "description": "Adds custom actions for moving the current line up or down. Assign your own shortcuts to the custom actions to be able to move lines with your own shortcuts. The cursor position in the line is also preserved, unlike the built-in shortcut."
+}
