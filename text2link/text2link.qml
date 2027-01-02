@@ -1,7 +1,7 @@
 import QtQml 2.0
 
 /**
- * This script creates links to all notes containing the selected text at the end of the current note. Caution ! This script doesn't work with note-subfolders.
+ * This script creates links to all notes containing the selected text at the end of the current note.
  */
 QtObject {
     function customActionInvoked(identifier) {
@@ -11,33 +11,35 @@ QtObject {
             if (text == "") {
                 break;
             }
-            var foundedNotes = -1; // Current note will not be counted
-            var addedLinks = 0;
+            var foundNotes = 0;
+            var links = [];
             var oldLinks = 0;
             var currentNote = script.currentNote();
+            var escapedText = text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            var wordPattern = new RegExp((/^\w/.test(text) ? "\\b" : "") + escapedText + (/\w$/.test(text) ? "\\b" : ""), "i");
 
-            // loop for all notes containing the raw text
             script.fetchNoteIdsByNoteTextPart(text).forEach(function (noteId) {
+                if (currentNote.id === noteId) {
+                    return;
+                }
                 var note = script.fetchNoteById(noteId);
-                // first condition : text should be a complete word in the note
-                var reTest = RegExp("\\b" + text + "\\b", "gi").exec(note.noteText);
-                // second condition : the note should not be already linked in this note
+                if (!wordPattern.test(note.noteText)) {
+                    return;
+                }
+                foundNotes += 1;
                 var linkPart = "(" + currentNote.getNoteUrlForLinkingToNoteId(noteId) + ")";
-                var alreadyLinked = currentNote.noteText.search(linkPart);
-                // third condition : the note should not be self
-                if (reTest != null & alreadyLinked == -1 & currentNote.id != noteId) {
-                    script.noteTextEditSetCursorPosition(-1); // end of the current note
-                    script.noteTextEditWrite("\n\n" + "[" + note.name + "]" + linkPart); // add a blank line and the link
-                    addedLinks += 1;
-                }
-                if (reTest != null) {
-                    foundedNotes += 1;
-                }
-                if (alreadyLinked > 0) {
+                if (currentNote.noteText.indexOf("]" + linkPart) !== -1) {
                     oldLinks += 1;
+                } else {
+                    var linkTitle = note.name.replace(/[\\[\]]/g, "\\$&");
+                    links.push("[" + linkTitle + "]" + linkPart);
                 }
             });
-            script.informationMessageBox(foundedNotes + " note(s) containing '" + text + "'\n" + oldLinks + " already linked\n" + addedLinks + " added", "Results");
+            if (links.length > 0) {
+                script.noteTextEditSetCursorPosition(-1);
+                script.noteTextEditWrite("\n\n" + links.join("\n\n"));
+            }
+            script.informationMessageBox(foundNotes + " note(s) containing '" + text + "'\n" + oldLinks + " already linked\n" + links.length + " added", "Results");
             break;
         }
     }
