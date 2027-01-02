@@ -12,74 +12,96 @@ Script {
 
     function customActionInvoked(identifier) {
         switch (identifier) {
-            case "moveUp":
-                var cursor = script.noteTextEditCursorPosition();
-                script.noteTextEditSelectCurrentLine();
-                var toMove = script.noteTextEditSelectedText();
-                script.noteTextEditSelectAll();
-                var note = script.noteTextEditSelectedText();
+        case "moveUp":
+            var cursor = script.noteTextEditCursorPosition();
+            var selectionStart = script.noteTextEditSelectionStart();
+            var selectionEnd = script.noteTextEditSelectionEnd();
 
-                var noteToLineArray = note.split("\n");
-                var characterCount = 0;
-                var currentLineIndex = -1;
-                var lineStartsArray = [0];
-                for (let i = 0; i < noteToLineArray.length; i++) {
-                    var line = noteToLineArray[i];
-                    var newCharacterCount = characterCount + line.length + 1
-                    lineStartsArray.push(newCharacterCount)
-                    
-                    if(cursor < newCharacterCount && cursor >= characterCount){
-                        currentLineIndex = i;
-                    }
-                    characterCount = newCharacterCount;
+            script.noteTextEditSelectAll();
+            var note = script.noteTextEditSelectedText();
+            var noteToLineArray = note.split("\n");
+            var characterCount = 0;
+            var currentLineIndex = -1;
+            var lineStartsArray = [0];
+            for (let i = 0; i < noteToLineArray.length; i++) {
+                var line = noteToLineArray[i];
+                var newCharacterCount = characterCount + line.length + 1;
+                lineStartsArray.push(newCharacterCount);
+
+                if (selectionEnd == characterCount) {
+                    currentLineIndex = i - 1;
+                    cursor = cursor - 1;
                 }
-                var cursorPositionInLine = cursor - lineStartsArray[currentLineIndex];
-
-                var newCursorPosition = cursor;
-                if(currentLineIndex != 0 && currentLineIndex != -1) {
-                    var temp = noteToLineArray[currentLineIndex-1]
-                    noteToLineArray[currentLineIndex-1] = noteToLineArray[currentLineIndex];
-                    noteToLineArray[currentLineIndex] = temp;
-                    script.noteTextEditWrite(noteToLineArray.join("\n"));
-                    var newCursorPosition = lineStartsArray[currentLineIndex - 1] + cursorPositionInLine;
+                if (cursor < newCharacterCount && cursor >= characterCount) {
+                    currentLineIndex = i;
                 }
+                characterCount = newCharacterCount;
+            }
+            var cursorPositionInLine = cursor - lineStartsArray[currentLineIndex];
 
+            var newCursorPosition = cursor;
+            if (currentLineIndex != 0 && currentLineIndex != -1) {
+                var temp = noteToLineArray[currentLineIndex - 1];
+                noteToLineArray[currentLineIndex - 1] = noteToLineArray[currentLineIndex];
+                noteToLineArray[currentLineIndex] = temp;
+                script.noteTextEditWrite(noteToLineArray.join("\n"));
+                var newCursorPosition = lineStartsArray[currentLineIndex - 1] + cursorPositionInLine;
                 script.noteTextEditSetCursorPosition(newCursorPosition);
+
+                if (selectionEnd - selectionStart != 0) {
+                    script.noteTextEditSelectCurrentLine();
+                }
+            } else {
+                script.noteTextEditSetCursorPosition(newCursorPosition);
+                script.noteTextEditSetSelection(selectionStart, selectionEnd);
+            }
             break;
+        case "moveDown":
+            var cursor = script.noteTextEditCursorPosition();
+            var selectionStart = script.noteTextEditSelectionStart();
+            var selectionEnd = script.noteTextEditSelectionEnd();
 
-            case "moveDown": 
-                var cursor = script.noteTextEditCursorPosition();
-                script.noteTextEditSelectCurrentLine();
-                var toMove = script.noteTextEditSelectedText();
-                script.noteTextEditSelectAll();
-                var note = script.noteTextEditSelectedText();
+            script.noteTextEditSelectAll();
+            var note = script.noteTextEditSelectedText();
 
-                var noteToLineArray = note.split("\n");
-                var characterCount = 0;
-                var currentLineIndex = -1;
-                var lineStartsArray = [0];
-                for (let i = 0; i < noteToLineArray.length; i++) {
-                    var line = noteToLineArray[i];
-                    var newCharacterCount = characterCount + line.length + 1
-                    lineStartsArray.push(newCharacterCount)
-                    
-                    if(cursor < newCharacterCount && cursor >= characterCount){
-                        currentLineIndex = i;
-                    }
-                    characterCount = newCharacterCount;
-                }
-                var cursorPositionInLine = cursor - lineStartsArray[currentLineIndex];
-          
-                var newCursorPosition = cursor;
-                if(currentLineIndex != (noteToLineArray.length - 1) && currentLineIndex != -1) {
-                    var temp = noteToLineArray[currentLineIndex+1]
-                    noteToLineArray[currentLineIndex+1] = noteToLineArray[currentLineIndex];
-                    noteToLineArray[currentLineIndex] = temp;
-                    script.noteTextEditWrite(noteToLineArray.join("\n"));
-                    var newCursorPosition = lineStartsArray[currentLineIndex] + temp.length + 1 + cursorPositionInLine;
+            var noteToLineArray = note.split("\n");
+            var characterCount = 0;
+            var currentLineIndex = -1;
+            var lineStartsArray = [0];
+
+            for (let i = 0; i < noteToLineArray.length; i++) {
+                var line = noteToLineArray[i];
+                var newCharacterCount = characterCount + line.length + 1;
+                lineStartsArray.push(newCharacterCount);
+
+                if (selectionEnd == characterCount) {
+                    currentLineIndex = i - 1;
+                    cursor = cursor - 1;
                 }
 
+                if (cursor < newCharacterCount && cursor >= characterCount) {
+                    currentLineIndex = i;
+                }
+                characterCount = newCharacterCount;
+            }
+            var cursorPositionInLine = cursor - lineStartsArray[currentLineIndex];
+
+            var newCursorPosition = cursor;
+            if (currentLineIndex != (noteToLineArray.length - 1) && currentLineIndex != -1) {
+                var temp = noteToLineArray[currentLineIndex + 1];
+                noteToLineArray[currentLineIndex + 1] = noteToLineArray[currentLineIndex];
+                noteToLineArray[currentLineIndex] = temp;
+                script.noteTextEditWrite(noteToLineArray.join("\n"));
+                var newCursorPosition = lineStartsArray[currentLineIndex] + temp.length + 1 + cursorPositionInLine;
                 script.noteTextEditSetCursorPosition(newCursorPosition);
+
+                if (selectionEnd - selectionStart != 0) {
+                    script.noteTextEditSelectCurrentLine();
+                }
+            } else {
+                script.noteTextEditSetCursorPosition(newCursorPosition);
+                script.noteTextEditSetSelection(selectionStart, selectionEnd);
+            }
             break;
         }
     }
