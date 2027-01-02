@@ -14,6 +14,7 @@ Script {
         switch (identifier) {
         case "moveUp":
             var cursor = script.noteTextEditCursorPosition();
+            var ogCursor = cursor;
             var selectionStart = script.noteTextEditSelectionStart();
             var selectionEnd = script.noteTextEditSelectionEnd();
 
@@ -28,7 +29,7 @@ Script {
                 var newCharacterCount = characterCount + line.length + 1;
                 lineStartsArray.push(newCharacterCount);
 
-                if (selectionEnd == characterCount && selectionEnd - selectionStart != 0) {
+                if (cursor == characterCount && selectionEnd == characterCount && selectionEnd - selectionStart != 0) {
                     currentLineIndex = i - 1;
                     cursor = cursor - 1;
                 }
@@ -53,11 +54,12 @@ Script {
                 }
             } else {
                 script.noteTextEditSetCursorPosition(newCursorPosition);
-                cursor == selectionEnd ? script.noteTextEditSetSelection(selectionStart, selectionEnd) : script.noteTextEditSetSelection(selectionEnd, selectionStart);
+                ogCursor == selectionEnd ? script.noteTextEditSetSelection(selectionStart, selectionEnd) : script.noteTextEditSetSelection(selectionEnd, selectionStart);
             }
             break;
         case "moveDown":
             var cursor = script.noteTextEditCursorPosition();
+            var ogCursor = cursor;
             var selectionStart = script.noteTextEditSelectionStart();
             var selectionEnd = script.noteTextEditSelectionEnd();
 
@@ -74,7 +76,7 @@ Script {
                 var newCharacterCount = characterCount + line.length + 1;
                 lineStartsArray.push(newCharacterCount);
 
-                if (selectionEnd == characterCount && selectionEnd - selectionStart != 0) {
+                if (cursor == characterCount && selectionEnd == characterCount && selectionEnd - selectionStart != 0) {
                     currentLineIndex = i - 1;
                     cursor = cursor - 1;
                 }
@@ -100,7 +102,7 @@ Script {
                 }
             } else {
                 script.noteTextEditSetCursorPosition(newCursorPosition);
-                cursor == selectionEnd ? script.noteTextEditSetSelection(selectionStart, selectionEnd) : script.noteTextEditSetSelection(selectionEnd, selectionStart);
+                ogCursor == selectionEnd ? script.noteTextEditSetSelection(selectionStart, selectionEnd) : script.noteTextEditSetSelection(selectionEnd, selectionStart);
             }
             break;
         }
