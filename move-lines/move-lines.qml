@@ -28,7 +28,7 @@ Script {
                 var newCharacterCount = characterCount + line.length + 1;
                 lineStartsArray.push(newCharacterCount);
 
-                if (selectionEnd == characterCount) {
+                if (selectionEnd == characterCount && selectionEnd - selectionStart != 0) {
                     currentLineIndex = i - 1;
                     cursor = cursor - 1;
                 }
@@ -53,7 +53,7 @@ Script {
                 }
             } else {
                 script.noteTextEditSetCursorPosition(newCursorPosition);
-                script.noteTextEditSetSelection(selectionStart, selectionEnd);
+                cursor == selectionEnd ? script.noteTextEditSetSelection(selectionStart, selectionEnd) : script.noteTextEditSetSelection(selectionEnd, selectionStart);
             }
             break;
         case "moveDown":
@@ -74,7 +74,7 @@ Script {
                 var newCharacterCount = characterCount + line.length + 1;
                 lineStartsArray.push(newCharacterCount);
 
-                if (selectionEnd == characterCount) {
+                if (selectionEnd == characterCount && selectionEnd - selectionStart != 0) {
                     currentLineIndex = i - 1;
                     cursor = cursor - 1;
                 }
@@ -100,7 +100,7 @@ Script {
                 }
             } else {
                 script.noteTextEditSetCursorPosition(newCursorPosition);
-                script.noteTextEditSetSelection(selectionStart, selectionEnd);
+                cursor == selectionEnd ? script.noteTextEditSetSelection(selectionStart, selectionEnd) : script.noteTextEditSetSelection(selectionEnd, selectionStart);
             }
             break;
         }
