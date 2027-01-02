@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.1 - 2027-01-02
+
+- Restore the journal date picker on Qt 6 while retaining the existing Qt 5 calendar.
+
 ## 1.8.0 - 2025-04-12
 
 - Added three-character weekday placeholders to journal date formatting.

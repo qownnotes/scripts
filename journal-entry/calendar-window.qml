@@ -1,9 +1,10 @@
 import QtQuick.Dialogs 1.2
-import QtQuick.Layouts 1.3
 import QtQuick.Controls 1.4
 
 Dialog {
     id: win
+
+    signal dateSelected(date day)
 
     height: 380
     standardButtons: StandardButton.NoButton
@@ -16,7 +17,7 @@ Dialog {
         weekNumbersVisible: true
 
         onDoubleClicked: {
-            journalEntry.createOrJumpToJournalEntry(selectedDate, "journalEntryDate");
+            win.dateSelected(selectedDate);
         }
     }
 }

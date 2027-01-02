@@ -6,8 +6,6 @@ import com.qownnotes.noteapi 1.0
  * based on a pre-defined format
  */
 QtObject {
-    id: journalEntry
-
     readonly property variant _SHORT_DAYS_EN: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
     property string defaultFolder
     property string defaultTags
@@ -45,7 +43,7 @@ QtObject {
         },
     ]
 
-    function createOrJumpToJournalEntry(m, identifier) {
+    function createOrJumpToJournalEntry(m) {
         var headline;
         if (!noteTitleFormat || noteTitleFormat.length == 0) {
             headline = "Journal " + m.getFullYear() + ("0" + (m.getMonth() + 1)).slice(-2) + ("0" + m.getDate()).slice(-2);
@@ -128,8 +126,10 @@ QtObject {
         case "journalEntryTomorrow":
             // Set date to tomorrow if action is 'journalEntryTomorrow'.
             m.setDate(m.getDate() + 1);
+            createOrJumpToJournalEntry(m);
+            break;
         case "journalEntry":
-            createOrJumpToJournalEntry(m, identifier);
+            createOrJumpToJournalEntry(m);
             break;
         case "journalEntryDate":
             showCalendar();
@@ -188,10 +188,17 @@ QtObject {
         script.registerCustomAction("journalEntryDate", "Create or open a journal entry for a certain date", "Journal date", "view-calendar");
     }
     function showCalendar() {
-        var component = Qt.createComponent("calendar-window.qml");
+        var component = Qt.createComponent("calendar-window-qt6.qml");
+        if (component.status !== Component.Ready) {
+            component = Qt.createComponent("calendar-window.qml");
+        }
 
         if (component.status === Component.Ready) {
-            dialog = component.createObject();
+            if (!dialog) {
+                dialog = component.createObject(this);
+                dialog.dateSelected.connect(createOrJumpToJournalEntry);
+            }
+            dialog.visible = true;
         } else {
             console.error(component.errorString());
         }
