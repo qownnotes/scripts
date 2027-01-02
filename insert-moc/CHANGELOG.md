@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.3 - 2027-01-02
+
+- Generate links from actual note filenames, including when a note's title differs from its filename.
+- Escape characters that would otherwise break links or the Markdown table.
+
 ## 0.0.2 - 2026-01-18
 
 - Fixed the custom-action identifier so invoking the M.O.C. action runs the generator.

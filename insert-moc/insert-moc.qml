@@ -12,7 +12,6 @@ Script {
             return;
         }
 
-        var currentNote = script.currentNote;
         var noteIds = script.fetchNoteIdsByNoteTextPart(""); // get all note IDs
 
         // Build each link line and collect into array
@@ -20,19 +19,14 @@ Script {
         for (var i = 0; i < noteIds.length; i++) {
             var noteId = noteIds[i];
             var noteObj = script.fetchNoteById(noteId);
-            var name = noteObj.name;
-            var fullPath = noteObj.fullNoteFilePath;
-            var parts = fullPath.split('.');
-            var ext = parts[parts.length - 1];
             var relDir = noteObj.relativeNoteFileDirPath;
 
-            // Construct filePath and encoded path
-            var filePath = relDir && relDir.length > 0 ? relDir + "/" + name + "." + ext : name + "." + ext;
-            var rawLink = (relDir && relDir.length > 0 ? relDir + "/" + name : name);
-            var encoded = encodeURIComponent(rawLink).replace(/%2F/g, "/").replace(/%2E/g, ".") + "." + ext;
+            var filePath = relDir ? relDir + "/" + noteObj.fileName : noteObj.fileName;
+            var encoded = encodeURIComponent(filePath).replace(/%2F/g, "/").replace(/\(/g, "%28").replace(/\)/g, "%29");
+            var pathCell = filePath.replace(/\|/g, "\\|");
+            var linkText = noteObj.fileName.replace(/[\\[\]|]/g, "\\$&");
 
-            // Format line
-            var line = "|" + filePath + "  | --->  [" + name + "." + ext + "](" + encoded + ")|   ";
+            var line = "|" + pathCell + "  | --->  [" + linkText + "](" + encoded + ")|   ";
             listedLinks.push(line);
         }
 
