@@ -124,8 +124,10 @@ Script {
         noteStats(note);
     }
     function noteStats(note) {
-        var entry = "<td align=center>%1 <b>%2</b></th>\n";
-        var entryLeft = "<td align=center>%1 <b>%2 / %3</b></th>\n";
+        var entry = "<td align=center>%1 <b>%2</b></td>\n";
+        var entryLeft = "<td align=center>%1 <b>%2 / %3</b></td>\n";
+        var noSpaceCount = note.noteText.replace(/ /g, "").length;
+        var wordCount = (note.noteText.match(/\S+/g) || []).length;
 
         if (charSpaceName !== "") {
             var charSpace = entry.arg(charSpaceName).arg(note.noteText.length);
@@ -140,25 +142,25 @@ Script {
         }
 
         if (charNoSpaceName !== "") {
-            var charNoSpace = entry.arg(charNoSpaceName).arg(note.noteText.match(/[^ ]/gi).length);
+            var charNoSpace = entry.arg(charNoSpaceName).arg(noSpaceCount);
         } else {
             var charNoSpace = "";
         }
 
         if (charNoSpaceLeftName !== "") {
-            var charNoSpaceLeft = entryLeft.arg(charNoSpaceLeftName).arg(charNoSpaceLeftTarget - note.noteText.match(/[^ ]/gi).length).arg(charNoSpaceLeftTarget);
+            var charNoSpaceLeft = entryLeft.arg(charNoSpaceLeftName).arg(charNoSpaceLeftTarget - noSpaceCount).arg(charNoSpaceLeftTarget);
         } else {
             var charNoSpaceLeft = "";
         }
 
         if (wordsName !== "") {
-            var words = entry.arg(wordsName).arg(note.noteText.split(/\s+/).length);
+            var words = entry.arg(wordsName).arg(wordCount);
         } else {
             var words = "";
         }
 
         if (wordsLeftName !== "") {
-            var wordsLeft = entryLeft.arg(wordsLeftName).arg(wordsLeftTarget - note.noteText.split(/\s+/).length).arg(wordsLeftTarget);
+            var wordsLeft = entryLeft.arg(wordsLeftName).arg(wordsLeftTarget - wordCount).arg(wordsLeftTarget);
         } else {
             var wordsLeft = "";
         }
@@ -175,8 +177,8 @@ Script {
             var paragraphsLeft = "";
         }
 
-        if (readTimeName !== "") {
-            var readTime = entry.arg(readTimeName).arg(sec2time(Math.round(note.noteText.split(/\s+/).length / readTimeRate * 60)));
+        if (readTimeName !== "" && readTimeRate > 0) {
+            var readTime = entry.arg(readTimeName).arg(sec2time(Math.round(wordCount / readTimeRate * 60)));
         } else {
             var readTime = "";
         }
