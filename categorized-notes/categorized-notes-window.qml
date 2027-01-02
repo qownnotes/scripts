@@ -9,8 +9,8 @@ Window {
     property int colCount: 4
     property int margin: 10
 
-    function adjustWindowSize() {
-    }
+    signal categorySelected(string category)
+
     function createButtons(categories) {
         var button;
 
@@ -49,8 +49,6 @@ Window {
         anchors.fill: parent
         anchors.margins: 10
         columns: colCount
-
-        onChildrenChanged: adjustWindowSize()
     }
     Component {
         id: comp
@@ -59,7 +57,7 @@ Window {
             id: button
 
             onClicked: {
-                createNote(text);
+                win.categorySelected(text);
             }
         }
     }

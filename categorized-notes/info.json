@@ -3,7 +3,7 @@
   "identifier": "categorized-notes",
   "script": "categorized-notes.qml",
   "resources": ["categorized-notes-window.qml"],
-  "version": "0.0.2",
+  "version": "0.0.3",
   "platforms": ["linux", "macos", "windows"],
   "minAppVersion": "20.5.0",
   "authors": ["@r00tr4v3n"],

@@ -165,7 +165,7 @@ QtObject {
                 });
             }
             // category tag
-            if (hasCategoryAsTag && defaultTags !== '') {
+            if (hasCategoryAsTag) {
                 script.tagCurrentNote(category);
             }
 
@@ -197,11 +197,16 @@ QtObject {
         script.registerCustomAction("categorizedNote", "Create or open a categorized note", "Categorized Note", "document-new", true, false, true);
     }
     function showCategoryBox() {
+        var categories = categoryList.split(",").map(str => str.trim()).filter(str => str !== "");
+        if (categories.length === 0) {
+            script.informationMessageBox("Add at least one category in the Categorized Notes script settings.");
+            return;
+        }
+
         var component = Qt.createComponent("categorized-notes-window.qml");
         if (component.status === Component.Ready) {
             dialog = component.createObject();
-            var categories = categoryList.split(",");
-            let categories = categories.map(str => str.trim()); // trim names
+            dialog.categorySelected.connect(createNote);
             dialog.createButtons(categories);
         } else {
             console.error(component.errorString());
