@@ -14,29 +14,24 @@ Script {
 
         // getting selected text from the note text edit
         var text = script.noteTextEditSelectedText();
-
-        switch (identifier) {
-        // sort lines ascending
-        case "sortLinesAsc":
-            text = text.split("\n").sort(function (a, b) {
-                return a.localeCompare(b, {
-                    'sensitivity': 'base'
-                });
-            }).join("\n");
-            break;
-
-        // sort lines descending
-        case "sortLinesDesc":
-            text = text.split("\n").sort(function (a, b) {
-                return a.localeCompare(b, {
-                    'sensitivity': 'base'
-                });
-            }).reverse().join("\n");
-            break;
+        if (text === "") {
+            return;
         }
 
-        // put the result to the current cursor position in the note text edit
-        script.noteTextEditWrite(text);
+        var order = identifier === "sortLinesAsc" ? 1 : -1;
+        var lineBreak = text.indexOf("\r\n") === -1 ? "\n" : "\r\n";
+        var trailingBreak = /\r?\n$/.test(text) ? lineBreak : "";
+        var lines = text.slice(0, text.length - trailingBreak.length).split(/\r?\n/).map(function (line, index) {
+            return {
+                text: line,
+                key: line.toLocaleLowerCase(),
+                index: index
+            };
+        });
+        lines.sort(function (a, b) {
+            return order * a.key.localeCompare(b.key) || a.index - b.index;
+        });
+        script.noteTextEditWrite(lines.map(line => line.text).join(lineBreak) + trailingBreak);
     }
     /**
    * Initializes the custom actions
