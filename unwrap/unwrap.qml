@@ -11,27 +11,22 @@ Script {
             return;
         }
 
-        // getting selected text from the note text edit
         var text = script.noteTextEditSelectedText();
-        var newText = ("");
-
-        // turn text into an array of lines
-        text = text.split("\n");
-        var numLines = text.length;
-
-        // build unwrapped text by adding each line, adjusting white space
-        // and removing dashes on split words
-        for (var i = 0; i < numLines; i++) {
-            newText = newText + text[i];
-            newText.trim();
-            if (newText.substr(-1) != "-") {
-                newText = newText + " ";
-            } else {
-                newText = newText.slice(0, -1);
+        if (!/[\r\n]/.test(text)) {
+            return;
+        }
+        var lines = text.split(/\r\n?|\n/).map(line => line.trim());
+        var result = "";
+        for (var i = 0; i < lines.length; i++) {
+            var line = lines[i];
+            // Remove a hyphen only when a word continues on the following line.
+            if (/\S-$/.test(line) && i + 1 < lines.length && /^\S/.test(lines[i + 1])) {
+                result += line.slice(0, -1);
+            } else if (line !== "") {
+                result += line + " ";
             }
         }
-        // put the unwrapped text to the current cursor position in the note text edit
-        script.noteTextEditWrite(newText);
+        script.noteTextEditWrite(result.trim());
     }
     /**
    * Initializes the custom actions
