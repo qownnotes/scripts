@@ -71,6 +71,7 @@ Keep the newest release first. New scripts must start their changelog with an in
 
 ```qml
 import QtQml 2.0
+import QOwnNotesTypes 1.0
 
 Script {
     function init() {

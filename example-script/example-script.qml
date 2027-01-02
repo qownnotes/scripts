@@ -1,4 +1,5 @@
 import QtQml 2.0
+import QOwnNotesTypes 1.0
 
 /**
  * This script is just an example of how to use scripts
