@@ -11,67 +11,47 @@ QtObject {
         if (identifier != "selectCurrentSection" && identifier != "cutCurrentSection")
             return;
 
-        // Get positions (cursor and beginning of current line)
         var currentPos = script.noteTextEditCursorPosition();
-        var noteText = script.currentNote().noteText;
-
-        var startOfLine = -1;
-        var regForHeaders = /\n(#+) ./g;
+        var selectionStart = script.noteTextEditSelectionStart();
+        var selectionEnd = script.noteTextEditSelectionEnd();
+        script.noteTextEditSelectAll();
+        var noteText = script.noteTextEditSelectedText();
+        var start = -1;
+        var end = noteText.length;
+        var level = 0;
+        var fence = "";
+        var markdown = /^ {0,3}(?:(#{1,6})(?=[ \t]|\r?$)|(`{3,}|~{3,})([^\r\n]*))/gm;
         var match;
-        var currentHeadings;
 
-        // Searching for headers before cursor pos:
-        // get all headers
-        while (match = regForHeaders.exec(noteText)) {
-            // if it is after cursor pos, we leave
-            if (match.index >= currentPos)
-                break;
-            // if it is before, we set our variables
-            startOfLine = match.index + 1;
-            currentHeadings = match[1];
+        while ((match = markdown.exec(noteText)) !== null) {
+            if (match[2]) {
+                var marker = match[2];
+                if (!fence && (marker[0] === "~" || match[3].indexOf("`") === -1)) {
+                    fence = marker;
+                } else if (fence && marker[0] === fence[0] && marker.length >= fence.length && match[3].trim() === "") {
+                    fence = "";
+                }
+            } else if (!fence) {
+                if (match.index <= currentPos) {
+                    start = match.index;
+                    level = match[1].length;
+                } else if (start !== -1 && match[1].length <= level) {
+                    end = match.index;
+                    break;
+                }
+            }
         }
-        // If no match before cursor pos, we leave
-        if (startOfLine < 0)
+        if (start === -1) {
+            var anchor = currentPos === selectionStart ? selectionEnd : selectionStart;
+            script.noteTextEditSetSelection(anchor, currentPos);
             return;
-
-        // Our header level is
-        var currentHeadingsLevel = currentHeadings.length;
-        //script.log("level "+currentHeadingsLevel);
-
-        // a regexp to look for the next header
-        // of the same level of lower → end of the section
-        var regForNextHeader = new RegExp("\n(#{1," + currentHeadingsLevel + "}) .", "g");
-        // we seach in the text from the current offset to the end
-        match = regForNextHeader.exec(noteText.substr(startOfLine));
-
-        // Set position of the next section
-        if (match)
-            // we found a match
-            // we add the offset to have the proper position
-            var nextSectionOffset = match.index + startOfLine;
-        else
-            // No match means no headings left
-            // so get to proper position EOF
-            var nextSectionOffset = noteText.length;
-
-        // Select the text of the current section
-        script.noteTextEditSetSelection(startOfLine, nextSectionOffset);
-
-        // If a cut was asked
-        if (identifier == "cutCurrentSection" && nextSectionOffset > 0) {
-            // fill up the clipboard with the current section text
-            script.setClipboardText("\n" + script.noteTextEditSelectedText());
-
-            // set the new notetext without the current section
-            var modifiedNoteText = noteText.substr(0, startOfLine - 1) + noteText.substr(nextSectionOffset);
-
-            // Put the new text to the editor
-            script.noteTextEditSetCursorPosition(0);
-            script.noteTextEditWrite(modifiedNoteText);
-            script.noteTextEditSetCursorPosition(startOfLine - 1);
         }
 
-        return;
+        script.noteTextEditSetSelection(start, end);
+        if (identifier === "cutCurrentSection") {
+            script.setClipboardText(script.noteTextEditSelectedText());
+            script.noteTextEditWrite("");
+        }
     }
     // creating icons and menu entries
     function init() {
