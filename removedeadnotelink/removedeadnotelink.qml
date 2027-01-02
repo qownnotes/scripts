@@ -9,34 +9,24 @@ QtObject {
         switch (identifier) {
         case "RemoveDeadNoteLink":
             var dialogText = "";
-            var reLink = RegExp("\\[.*\\]\\(.*\\.md\\)", "g"); // RegExp to find links : "[***](***.md)"
             script.fetchNoteIdsByNoteTextPart("").forEach(function (noteId) {
-                // Loop for all notes
-                var linkText = "";
                 var note = script.fetchNoteById(noteId);
-                var newNoteText = note.noteText;
-                var LinkFound = reLink.exec(note.noteText);
-                while (LinkFound != null) {
-                    // Loop for all links in the note
-                    var LinkNoteName = LinkFound.toString().replace(RegExp(".*\\(", "").exec(LinkFound), ""); // RegExp to find the name of the link : from start of the link to "(", and then removed from the string
-                    LinkNoteName = LinkNoteName.toString().replace(RegExp(".*\\/", "").exec(LinkNoteName), ""); // RegExp to find the relative path : from start to the last"/", and then removed from the string
-                    LinkNoteName = LinkNoteName.replace(")", ""); // removing last ")" of the link
-                    while (LinkNoteName.search("%20") > -1) {
-                        LinkNoteName = LinkNoteName.replace("%20", " "); // replacing all the %20 by space in the filename
-                    }
-                    if (script.fetchNoteByFileName(LinkNoteName).id == 0) {
-                        // Does a note exist with that filename
-                        newNoteText = newNoteText.replace(LinkFound, ""); // removing the link in the future NoteText
-                        linkText += "\n  - " + LinkFound;
-                    }
-                    LinkFound = reLink.exec(note.noteText);
+                var removedLinks = [];
+                var newText = removeDeadLinks(note.noteText, note.fullNoteFileDirPath, removedLinks);
+                if (removedLinks.length === 0) {
+                    return;
                 }
-                if (note.noteText != newNoteText) {
-                    script.setCurrentNote(note);
-                    script.noteTextEditSelectAll();
-                    script.noteTextEditWrite(newNoteText.trim());
-                    dialogText += "\n\nNote : " + note.name + "   link(s) removed :" + linkText;
+
+                script.setCurrentNote(note);
+                if (script.currentNote().id !== note.id) {
+                    return;
                 }
+                script.noteTextEditSelectAll();
+                if (script.noteTextEditSelectedText() !== note.noteText) {
+                    return;
+                }
+                script.noteTextEditWrite(newText);
+                dialogText += "\n\nNote : " + note.name + "   link(s) removed :\n  - " + removedLinks.join("\n  - ");
             });
 
             if (dialogText != "") {
@@ -48,6 +38,46 @@ QtObject {
             break;
         }
     }
+
+    function removeDeadLinks(text, noteDirectory, removedLinks) {
+        var fence = "";
+        return text.split("\n").map(function (line) {
+            var fenceMatch = /^ {0,3}(`{3,}|~{3,})(.*)/.exec(line);
+            if (fenceMatch) {
+                var marker = fenceMatch[1];
+                if (!fence && (marker[0] === "~" || fenceMatch[2].indexOf("`") === -1)) {
+                    fence = marker;
+                } else if (fence && marker[0] === fence[0] && marker.length >= fence.length && fenceMatch[2].trim() === "") {
+                    fence = "";
+                }
+                return line;
+            }
+            // Leave indented code and ambiguous inline code or escaped links alone.
+            if (fence || /^(?: {4}|\t)|[`\\]/.test(line)) {
+                return line;
+            }
+
+            return line.replace(/!?\[[^\[\]\r\n]*\]\(([^()\r\n]+?\.md)(?:#[^()\s]*)?\)/gi, function (link, url) {
+                if (link[0] === "!" || /^(?:[a-z][a-z0-9+.-]*:|\/)|[<>?#]/i.test(url)) {
+                    return link;
+                }
+
+                var path;
+                try {
+                    path = decodeURIComponent(url);
+                } catch (error) {
+                    return link;
+                }
+
+                if (script.fileExists(noteDirectory + "/" + path)) {
+                    return link;
+                }
+                removedLinks.push(link);
+                return "";
+            });
+        }).join("\n");
+    }
+
     function init() {
         script.registerCustomAction("RemoveDeadNoteLink", "Remove dead links to note", "Remove dead note-link", "bookmark-new", true, false, true);
     }
