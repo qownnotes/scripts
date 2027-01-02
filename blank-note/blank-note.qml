@@ -10,20 +10,33 @@ QtObject {
             return;
         }
 
-        var headline = script.inputDialogGetText("line edit", "Note title", "");
+        var headline = script.inputDialogGetText("Blank note", "Note title", "").trim();
+        if (headline === "") {
+            return;
+        }
+        if (/[\\/\x00-\x1f]/.test(headline) || (script.platformIsWindows() && /[<>:"|?*]/.test(headline))) {
+            script.informationMessageBox("The note title contains characters that cannot be used in a file name.", "Blank note");
+            return;
+        }
 
-        var text = "";
         var subFolder = getSubfolder();
-        var filePath = subFolder + script.dirSeparator();
         var fileName = headline + ".md";
-        script.writeToFile(filePath + fileName, text);
+        var filePath = subFolder.fullPath() + script.dirSeparator() + fileName;
+        if (script.fileExists(filePath)) {
+            script.informationMessageBox("A note with that file name already exists in this folder.", "Blank note");
+            return;
+        }
+        if (!script.writeToFile(filePath, "")) {
+            script.informationMessageBox("Could not create the note at " + filePath, "Blank note");
+            return;
+        }
 
         // Force a reload of the note list
         mainWindow.buildNotesIndexAndLoadNoteDirectoryList(true, true);
 
-        var note = script.fetchNoteByFileName(fileName);
+        var note = script.fetchNoteByFileName(fileName, subFolder.id);
         script.setCurrentNote(note);
-        script.log("New blank note created: " + filePath + fileName);
+        script.log("New blank note created: " + filePath);
     }
 
     /**
@@ -36,7 +49,8 @@ QtObject {
     function getSubfolder() {
         var noteSubFolderQmlObj = Qt.createQmlObject("import QOwnNotesTypes 1.0; NoteSubFolder{}", mainWindow, "noteSubFolder");
         var subFolder = noteSubFolderQmlObj.activeNoteSubFolder();
-        return subFolder.fullPath();
+        noteSubFolderQmlObj.destroy();
+        return subFolder;
     }
     /**
      * Initializes the custom action
